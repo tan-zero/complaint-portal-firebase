@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WCL - Complaint System Login</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      background-color: #f4f6f9;
+    }
+
+    /* Split Screen Layout */
+    .login-container {
+      display: flex;
+      width: 100%;
+      height: 100vh;
+    }
+
+    /* Left Side: Form Section */
+    .form-section {
+      flex: 1;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center; /* Centered completely now that footer is removed */
+      padding: 40px;
+      max-width: 550px;
+      box-shadow: 10px 0 30px rgba(0,0,0,0.05);
+      z-index: 2;
+    }
+
+    /* Right Side: Background Image */
+    .image-section {
+      flex: 1.5;
+      background: linear-gradient(rgba(15, 34, 64, 0.85), rgba(15, 34, 64, 0.85)), 
+                  url('https://images.unsplash.com/photo-1581092160607-ee22621dd758?q=80&w=1200') no-repeat center center;
+      background-size: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .brand-overlay-text {
+      color: rgba(255, 255, 255, 0.9);
+      text-align: center;
+      max-width: 80%;
+    }
+
+    .brand-overlay-text h2 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 15px;
+      letter-spacing: 1px;
+    }
+
+    .brand-overlay-text p {
+      font-size: 1.1rem;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    /* Form Styling */
+    .form-wrapper {
+      width: 100%;
+      max-width: 400px;
+      align-self: center;
+    }
+
+    .logo-container {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .logo-container img {
+      max-height: 90px;
+      width: auto;
+      margin-bottom: 15px;
+    }
+
+    .logo-container h1 {
+      font-size: 22px;
+      color: #0f2240;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .logo-container p {
+      font-size: 14px;
+      color: #64748b;
+      margin-top: 5px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .input-group i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 18px;
+      transition: color 0.3s;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 16px 16px 16px 45px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      color: #1e293b;
+      border-radius: 8px;
+      font-size: 15px;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .input-group input:focus {
+      border-color: #0f2240;
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(15, 34, 64, 0.1);
+    }
+
+    .input-group input:focus + i {
+      color: #0f2240;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      background: #0f2240;
+      border: none;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.1s ease;
+      box-shadow: 0 4px 12px rgba(15, 34, 64, 0.2);
+    }
+
+    button:hover {
+      background: #1d3557;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    #msg {
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+      min-height: 20px;
+    }
+
+    /* Responsive Breakpoint */
+    @media (max-width: 900px) {
+      .image-section {
+        display: none;
+      }
+      .form-section {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-container">
+    
+    <!-- Left Side: Interactive Form Box -->
+    <div class="form-section">
+      <div class="form-wrapper">
+        
+        <div class="logo-container">
+          <img src="wcllogo.jpg" alt="wcllogo">
+          <h1>Western Coalfields Ltd.</h1>
+          <p>Complaint Management System</p>
+        </div>
+        
+        <div class="input-group">
+          <input type="email" id="email" placeholder="Employee Email" autocomplete="email" />
+          <i class="fa-regular fa-envelope"></i>
+        </div>
+        
+        <div class="input-group">
+          <input type="password" id="password" placeholder="Password" />
+          <i class="fa-solid fa-lock"></i>
+        </div>
+        
+        <button onclick="login()">Login to Account</button>
+        <p id="msg" style="color: #dc2626; margin-top: 15px;"></p>
+        
+      </div>
+    </div>
+
+    <!-- Right Side: Professional Visual Section -->
+    <div class="image-section">
+      <div class="brand-overlay-text">
+        <h2>Efficiency & Transparency</h2>
+        <p>Dedicated portal for Western Coalfields Limited employees to register, manage, and track infrastructure and operation complaints effectively.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBPDWWofTpQw_vNqkYVTZLVAoUf2uicPOM",
+      authDomain: "coal-mine-complaint.firebaseapp.com",
+      projectId: "coal-mine-complaint",
+      storageBucket: "coal-mine-complaint.firebasestorage.app",
+      messagingSenderId: "272596525891",
+      appId: "1:272596525891:web:a7f6e11e07f80b997c05f6"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    async function login() {
+      const email = document.getElementById('email').value;
+      const pass = document.getElementById('password').value;
+      const msg = document.getElementById('msg');
+      
+      msg.innerText = "";
+
+      if (!email || !pass) {
+        msg.innerText = "Please fill in all fields.";
+        return;
+      }
+
+      try {
+        await auth.signInWithEmailAndPassword(email, pass);
+        
+        if (email.toLowerCase().includes("admin")) {
+          window.location.href = "admin.html";
+        } else {
+          window.location.href = "complaint.html";
+        }
+      } catch (e) {
+        msg.innerText = "Invalid email or password. Please try again.";
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WCL - Admin Control Dashboard</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background-color: #f4f6f9;
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Professional Top Navigation Bar Layout */
+    .admin-header {
+      background: #0f2240;
+      color: #ffffff;
+      padding: 15px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .brand-meta {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand-meta img {
+      max-height: 50px;
+      width: auto;
+      background: #fff;
+      padding: 2px;
+      border-radius: 4px;
+    }
+
+    .brand-meta h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-meta p {
+      font-size: 12px;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 2px;
+    }
+
+    /* Header action tools button */
+    .logout-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      padding: 10px 20px;
+      font-weight: 600;
+      font-size: 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logout-btn:hover {
+      background: #dc2626;
+      border-color: #dc2626;
+    }
+
+    /* Main Section Workspace View Container */
+    .dashboard-content {
+      max-width: 1200px;
+      width: 100%;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    /* Modern Controller Filter Interface Utility Segment bar */
+    .controls-panel {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+      border: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .panel-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #0f2240;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .select-wrapper {
+      position: relative;
+      min-width: 240px;
+    }
+
+    .select-wrapper::after {
+      content: '\f107';
+      font-family: 'Font Awesome 6 Free';
+      font-weight: 900;
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+      pointer-events: none;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px 35px 12px 15px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      color: #1e293b;
+      border-radius: 6px;
+      font-size: 14px;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      transition: all 0.3s;
+    }
+
+    select:focus {
+      border-color: #0f2240;
+      background: #fff;
+    }
+
+    /* Cards Grid list Layout logic display setup */
+    #complaintsList {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .complaint-card {
+      background: #ffffff;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+      padding: 25px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .complaint-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+    }
+
+    /* Segment Header styling elements inside card */
+    .card-meta-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 15px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .employee-info h3 {
+      font-size: 16px;
+      color: #0f2240;
+      font-weight: 600;
+    }
+
+    .employee-info p {
+      font-size: 13px;
+      color: #64748b;
+      margin-top: 3px;
+    }
+
+    .tag {
+      background: #f1f5f9;
+      color: #334155;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* Core Complaint Issue layout visualization */
+    .complaint-body {
+      margin-bottom: 20px;
+    }
+
+    .complaint-body h4 {
+      font-size: 13px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .complaint-body p {
+      font-size: 15px;
+      color: #334155;
+      line-height: 1.6;
+      background: #f8fafc;
+      padding: 15px;
+      border-radius: 6px;
+      border-left: 3px solid #cbd5e1;
+    }
+
+    /* Interface Action items inside dashboard row card component */
+    .card-footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-action {
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.2s;
+      border: none;
+    }
+
+    .btn-progress {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .btn-progress:hover { background: #bae6fd; }
+
+    .btn-resolve {
+      background: #dcfce7;
+      color: #15803d;
+    }
+    .btn-resolve:hover { background: #bbf7d0; }
+
+    /* Modern Pills status Badge display properties styling class */
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-pending { background-color: #fef3c7; color: #d97706; }
+    .status-in-progress { background-color: #e0f2fe; color: #0284c7; }
+    .status-resolved { background-color: #dcfce7; color: #16a34a; }
+
+    /* Empty state info card display */
+    .no-data {
+      text-align: center;
+      padding: 50px;
+      background: white;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      color: #64748b;
+    }
+
+    @media(max-width: 600px) {
+      .admin-header { padding: 15px 20px; flex-direction: column; gap: 15px; text-align: center; }
+      .controls-panel { flex-direction: column; align-items: stretch; }
+      .card-footer-actions { flex-direction: column; align-items: stretch; }
+      .action-buttons { width: 100%; }
+      .btn-action { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="admin-header">
+    <div class="brand-meta">
+      <img src="wcllogo.jpg" alt="WCL Logo">
+      <div>
+        <h1>WCL Admin Dashboard</h1>
+        <p>Grievance Control Command Center</p>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="logout()">
+      <i class="fa-solid fa-right-from-bracket"></i> Logout
+    </button>
+  </div>
+
+  <div class="dashboard-content">
+    
+    <div class="controls-panel">
+      <div class="panel-title">
+        <i class="fa-solid fa-sliders"></i>
+        <span>Manage Employee Logs</span>
+      </div>
+      <div class="select-wrapper">
+        <select id="deptFilter" onchange="loadAllComplaints()">
+          <option value="">All Departments</option>
+          <option value="System">System</option>
+          <option value="HRD">HRD</option>
+          <option value="Security">Security</option>
+          <option value="ERP_Welfare">ERP / Welfare</option>
+          <option value="Post">Post</option>
+          <option value="E_M">E & M</option>
+          <option value="Civil">Civil</option>
+          <option value="Medical">Medical</option>
+          <option value="Marketing_Sales">Marketing & Sales</option>
+          <option value="PRD">PRD</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="complaintsList"></div>
+
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBPDWWofTpQw_vNqkYVTZLVAoUf2uicPOM",
+      authDomain: "coal-mine-complaint.firebaseapp.com",
+      projectId: "coal-mine-complaint",
+      storageBucket: "coal-mine-complaint.firebasestorage.app",
+      messagingSenderId: "272596525891",
+      appId: "1:272596525891:web:a7f6e11e07f80b997c05f6"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
+    auth.onAuthStateChanged(user => {
+      if (!user || !user.email.toLowerCase().includes("admin")) {
+        alert("Access Denied: Administrative Credentials Required.");
+        window.location.href = "index.html";
+      } else {
+        loadAllComplaints();
+      }
+    });
+
+    async function loadAllComplaints() {
+      const targetFilterValue = document.getElementById('deptFilter').value;
+      let queryRef = db.collection('complaints');
+      
+      // Fixed Logic: Now properly appends a structural filter if one is selected
+      if(targetFilterValue !== "") {
+        queryRef = queryRef.where('department', '==', targetFilterValue);
+      }
+      
+      try {
+        const snapshot = await queryRef.orderBy('createdAt', 'desc').get();
+        let html = '';
+
+        snapshot.forEach(doc => {
+          const d = doc.data();
+          const cleanStatusId = d.status ? d.status.toLowerCase().replace(/\s+/g, '-') : 'pending';
+          const submissionDate = d.createdAt ? new Date(d.createdAt.seconds * 1000).toLocaleString() : 'N/A';
+
+          html += `
+            <div class="complaint-card">
+              <div class="card-meta-header">
+                <div class="employee-info">
+                  <h3><i class="fa-regular fa-user" style="margin-right: 6px;"></i> ${d.empId}</h3>
+                  <p><i class="fa-regular fa-clock" style="margin-right: 4px;"></i> Sub: ${submissionDate}</p>
+                </div>
+                <span class="tag"><i class="fa-solid fa-building" style="margin-right: 4px;"></i> ${d.department}</span>
+              </div>
+              
+              <div class="complaint-body">
+                <h4>Reported Issue Detail</h4>
+                <p>${d.complaint}</p>
+              </div>
+              
+              <div class="card-footer-actions">
+                <div>
+                  <span class="status-badge status-${cleanStatusId}">
+                    <i class="fa-solid fa-circle-dot" style="font-size: 8px;"></i> ${d.status || 'Pending'}
+                  </span>
+                </div>
+                <div class="action-buttons">
+                  <button class="btn-action btn-progress" onclick="updateStatus('${doc.id}', 'In Progress')">
+                    <i class="fa-solid fa-spinner"></i> In Progress
+                  </button>
+                  <button class="btn-action btn-resolve" onclick="updateStatus('${doc.id}', 'Resolved')">
+                    <i class="fa-solid fa-check"></i> Mark Resolved
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        document.getElementById('complaintsList').innerHTML = html || `
+          <div class="no-data">
+            <i class="fa-regular fa-folder-open" style="font-size: 40px; margin-bottom: 10px; display: block;"></i>
+            <h3>No complaint records found</h3>
+          </div>`;
+      } catch(error) {
+        console.error("Firestore retrieval layout sorting blocked:", error);
+      }
+    }
+
+    async function updateStatus(id, status) {
+      try {
+        await db.collection('complaints').doc(id).update({ status: status });
+        loadAllComplaints();
+      } catch(e) {
+        alert("Update Error: " + e.message);
+      }
+    }
+
+    function logout() {
+      auth.signOut().then(() => window.location.href = "index.html");
+    }
+  </script>
+</body>
+</html>
